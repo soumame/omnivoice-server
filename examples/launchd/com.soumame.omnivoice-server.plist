@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.soumame.omnivoice-server</string>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/so/projects/omnivoice-server</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/uv</string>
+    <string>run</string>
+    <string>omnivoice-server</string>
+    <string>--host</string>
+    <string>127.0.0.1</string>
+    <string>--port</string>
+    <string>8000</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>OMNIVOICE_MODEL_NAME</key>
+    <string>k2-fsa/OmniVoice</string>
+    <key>OMNIVOICE_DEVICE_MAP</key>
+    <string>auto</string>
+    <key>OMNIVOICE_DATA_DIR</key>
+    <string>/Users/so/projects/omnivoice-server/data</string>
+    <key>OMNIVOICE_VOICES_FILE</key>
+    <string>/Users/so/projects/omnivoice-server/data/voices.json</string>
+    <key>OMNIVOICE_PRELOAD_MODEL</key>
+    <string>true</string>
+    <key>UV_LINK_MODE</key>
+    <string>copy</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>/Users/so/Library/Logs/omnivoice-server/stdout.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/so/Library/Logs/omnivoice-server/stderr.log</string>
+</dict>
+</plist>
+

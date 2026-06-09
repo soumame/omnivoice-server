@@ -1,0 +1,33 @@
+[project]
+name = "omnivoice-server"
+version = "0.1.0"
+description = "FastAPI wrapper for k2-fsa/OmniVoice"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "numpy>=1.26.0",
+    "omnivoice>=0.1.5",
+    "pydantic-settings>=2.4.0",
+    "python-multipart>=0.0.9",
+    "scalar-fastapi>=1.0.0",
+    "soundfile>=0.12.1",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.27.0",
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+omnivoice-server = "omnivoice_server.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/omnivoice_server"]
+
