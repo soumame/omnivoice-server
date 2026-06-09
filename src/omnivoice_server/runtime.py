@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import asyncio
 from io import BytesIO
+from typing import Any
 
 from .config import Settings
 from .schemas import Voice
+
+VoicePromptCacheKey = tuple[str, str, str | None, str]
 
 
 class OmniVoiceEngine:
@@ -12,6 +15,7 @@ class OmniVoiceEngine:
         self.settings = settings
         self._model = None
         self._device_map: str | None = None
+        self._voice_prompt_cache: dict[VoicePromptCacheKey, Any] = {}
         self._load_lock = asyncio.Lock()
         self._generate_lock = asyncio.Lock()
 
@@ -87,9 +91,7 @@ class OmniVoiceEngine:
             kwargs["language_id"] = resolved_language
 
         if voice.mode == "clone":
-            kwargs["ref_audio"] = voice.ref_audio_path
-            if voice.ref_text:
-                kwargs["ref_text"] = voice.ref_text
+            kwargs["voice_clone_prompt"] = self._get_voice_clone_prompt(voice)
         elif voice.instruct:
             kwargs["instruct"] = voice.instruct
 
@@ -100,6 +102,32 @@ class OmniVoiceEngine:
         sf.write(buffer, first, self.settings.sample_rate, format="WAV")
         return buffer.getvalue()
 
+    def _get_voice_clone_prompt(self, voice: Voice):
+        key = self._voice_prompt_cache_key(voice)
+        prompt = self._voice_prompt_cache.get(key)
+        if prompt is not None:
+            return prompt
+
+        prompt = self._model.create_voice_clone_prompt(
+            ref_audio=voice.ref_audio_path,
+            ref_text=voice.ref_text,
+        )
+        for cached_key in list(self._voice_prompt_cache):
+            if cached_key[0] == voice.voice_id:
+                del self._voice_prompt_cache[cached_key]
+        self._voice_prompt_cache[key] = prompt
+        return prompt
+
+    def _voice_prompt_cache_key(self, voice: Voice) -> VoicePromptCacheKey:
+        if voice.ref_audio_path is None:
+            raise ValueError("clone voice requires ref_audio_path")
+        return (
+            voice.voice_id,
+            voice.ref_audio_path,
+            voice.ref_text,
+            voice.updated_at.isoformat(),
+        )
+
     def _resolve_device_map(self, torch_module) -> str:
         if self.settings.device_map != "auto":
             return self.settings.device_map
@@ -109,4 +137,3 @@ class OmniVoiceEngine:
         if mps is not None and mps.is_available():
             return "mps"
         return "cpu"
-
